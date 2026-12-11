@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUT Smart Charging Locker — 3D Digital Twin &amp; Kiosk Simulator (FSE 100 Team 4)</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313294b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='12' font-weight='800' fill='%23ffffff'%3EAUT%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Architectural Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">AUT</div>
+        <div class="brand-copy">
+          <div class="brand-title">Smart Phone-Charging Locker Digital Twin</div>
+          <div class="brand-sub">FSE 100 Team 4 Project 4 &mdash; Tashkent Campus Pilot</div>
+        </div>
+      </div>
+
+      <div class="topbar-telemetry">
+        <div class="metric-chip" id="chip-bus">
+          <span class="metric-label">AC Bus Load</span>
+          <span class="metric-value tabular" id="tele-bus">14.5 W / 0.07 A</span>
+        </div>
+        <div class="metric-chip" id="chip-bays">
+          <span class="metric-label">Active Bays</span>
+          <span class="metric-value tabular" id="tele-bays">0 / 12</span>
+        </div>
+        <div class="metric-chip" id="chip-ups">
+          <span class="metric-label">UPS Status</span>
+          <span class="metric-value ok tabular" id="tele-ups">9Ah 100% Mains OK</span>
+        </div>
+        <div class="metric-chip" id="chip-therm">
+          <span class="metric-label">Qi Thermal Peak</span>
+          <span class="metric-value ok tabular" id="tele-therm">32.7°C (PETG Safe)</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-group" aria-label="Simulation clock speed">
+          <button class="seg-btn active" id="btn-speed-1x" data-speed="1">1&times; Clock</button>
+          <button class="seg-btn" id="btn-speed-60x" data-speed="60">60&times; Fast</button>
+        </div>
+        <button class="icon-btn" id="btn-mute" title="Toggle tamper alert audio">Sound On</button>
+      </div>
+    </header>
+
+    <!-- Main Workbench Split -->
+    <main class="workbench">
+      <!-- Left Interactive Three.js 3D Stage -->
+      <section class="stage-pane" aria-label="3D Hardware Digital Twin">
+        <div id="three-canvas-host"></div>
+
+        <!-- Top-Left Mode Switcher & Contextual Hardware Toggles -->
+        <div class="viewport-top-left">
+          <div class="mode-switcher" role="tablist" aria-label="3D hardware configuration">
+            <button class="mode-btn active" data-hw-mode="v3">Compact v3 Pilot (10C+2W)</button>
+            <button class="mode-btn" data-hw-mode="v2">Master v2 (12C+4W)</button>
+            <button class="mode-btn" data-hw-mode="cutaway">1:1 Single Bay Cutaway</button>
+          </div>
+
+          <div class="viewport-subbar" id="viewport-subbar">
+            <!-- Populated dynamically based on hardware mode (ADA pedestal + envelope OR Wired/Qi cutaway switch) -->
+          </div>
+        </div>
+
+        <!-- Top-Right Camera Preset Bar -->
+        <div class="viewport-top-right">
+          <div class="cam-bar" aria-label="3D camera presets">
+            <button class="cam-btn" data-cam="front">Front</button>
+            <button class="cam-btn" data-cam="hero">3/4 Hero</button>
+            <button class="cam-btn" data-cam="rear">Rear Service</button>
+            <button class="cam-btn" data-cam="reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Bottom Floating Status HUD + D-11 Standardized Legend -->
+        <div class="viewport-bottom-left">
+          <div class="hud-card" id="stage-hud">
+            <div class="hud-title" id="stage-hud-title">Compact v3 Pilot &mdash; Click any locker door to interact</div>
+            <div class="hud-sub" id="stage-hud-sub">0.72 &times; 1.05 &times; 0.30 m + 0.20 m ADA pedestal (450&ndash;1042 mm reach pass)</div>
+          </div>
+
+          <div class="d11-legend" aria-label="D-11 LED color legend">
+            <span class="legend-chip"><i class="dot free"></i>Free</span>
+            <span class="legend-chip"><i class="dot occupied"></i>Occupied</span>
+            <span class="legend-chip"><i class="dot expired"></i>Expired (0 W)</span>
+            <span class="legend-chip"><i class="dot setup"></i>Open / Setup</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Machined White Control Deck -->
+      <aside class="console-pane" aria-label="Kiosk and engineering control console">
+        <div id="trial-banner-host"></div>
+        <div id="console-alert-host"></div>
+
+        <nav class="deck-tabs" role="tablist" aria-label="Control deck tabs">
+          <button class="deck-tab active" data-tab="kiosk">Student Kiosk</button>
+          <button class="deck-tab" data-tab="lab">Fault Lab</button>
+          <button class="deck-tab" data-tab="usability">Usability EXP-6</button>
+          <button class="deck-tab" data-tab="scope">P4 Scope</button>
+        </nav>
+
+        <div class="deck-body" id="deck-body">
+          <!-- Rendered live by app.js -->
+        </div>
+
+        <footer class="console-footer">
+          <div class="bay-strip" id="bay-strip" aria-label="Live compartment status bar"></div>
+          <div class="log-strip" id="log-strip" aria-label="Privacy-safe masked event log"></div>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
